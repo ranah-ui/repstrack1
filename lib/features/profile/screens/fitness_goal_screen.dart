@@ -69,7 +69,7 @@ class _FitnessGoalScreenState extends State<FitnessGoalScreen> {
                 },
               ),
 
-            const Spacer(),
+             Spacer(),
 
             SizedBox(
               width: double.infinity,

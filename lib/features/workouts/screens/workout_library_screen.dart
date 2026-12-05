@@ -27,14 +27,47 @@ class _WorkoutLibraryScreenState
   ];
 
   final List<Map<String, String>> exercises = [
-    {'name': 'Barbell Bench Press', 'category': 'Chest'},
-    {'name': 'Lat Pull Down', 'category': 'Back'},
-    {'name': 'Dumbbell Bicep Curl', 'category': 'Arms'},
-    {'name': 'Pec Deck Fly', 'category': 'Chest'},
-    {'name': 'Dumbbell Shoulder Press', 'category': 'Shoulder'},
-    {'name': 'Leg Press', 'category': 'Legs'},
-    {'name': 'Lateral Raise', 'category': 'Shoulder'},
-  ];
+  {
+    'name': 'Barbell Bench Press',
+    'category': 'Chest',
+    'image': 'assets/images/Barbell Bench Press.jpeg',
+  },
+  {
+    'name': 'Lat Pull Down',
+    'category': 'Back',
+    'image': 'assets/images/lat pulldown.jpeg',
+  },
+  {
+    'name': 'Dumbbell Bicep Curl',
+    'category': 'Arms',
+    'image': 'assets/images/dumbell biceps.jpeg',
+  },
+  {
+    'name': 'Pec Deck Fly',
+    'category': 'Chest',
+    'image': 'assets/images/pec dec fly image.jpeg',
+  },
+  {
+    'name': 'Dumbbell Shoulder Press',
+    'category': 'Shoulder',
+    'image': 'assets/images/Dumbell Shoulder Press.jpeg',
+  },
+  {
+    'name': 'Leg Press',
+    'category': 'Legs',
+    'image': 'assets/images/leg press.jpeg',
+  },
+  {
+    'name': 'Lateral Raise',
+    'category': 'Shoulder',
+    'image': 'assets/images/Lateral Rise.jpeg', 
+  },
+  {
+    'name': 'Barbell Squat',
+    'category': 'Legs',
+    'image': 'assets/images/free barbell squat.jpeg',
+  },
+];
 
   @override
   Widget build(BuildContext context) {
@@ -156,19 +189,27 @@ class _WorkoutLibraryScreenState
                     children: [
 
                       // Exercise Image Placeholder
-                      Container(
-                        height: 100,
-                        width: 105,
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.fitness_center,
-                          color: Colors.lightGreenAccent,
-                          size: 35,
-                        ),
-                      ),
+                     ClipRRect(
+  borderRadius: BorderRadius.circular(14),
+  child: Image.asset(
+    exercise['image'] ?? '',
+    height: 100,
+    width: 105,
+    fit: BoxFit.cover,
+    errorBuilder: (context, error, stackTrace) {
+      return Container(
+        height: 100,
+        width: 105,
+        color: AppColors.background,
+        child: const Icon(
+          Icons.fitness_center,
+          color: Colors.lightGreenAccent,
+          size: 35,
+        ),
+      );
+    },
+  ),
+),
 
                       const SizedBox(width: 16),
 
@@ -188,7 +229,7 @@ class _WorkoutLibraryScreenState
                               ),
                             ),
 
-                            const SizedBox(height: 8),
+                            SizedBox(height: 8),
 
                             Text(
                               exercise['category']!,

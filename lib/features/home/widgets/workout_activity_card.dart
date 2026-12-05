@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:repstrack/core/constants/app_colors.dart';
 
 class WorkoutActivityCard extends StatefulWidget {
   const WorkoutActivityCard({super.key});
 
   @override
-  State<WorkoutActivityCard> createState() =>
-      _WorkoutActivityCardState();
+  State<WorkoutActivityCard> createState() => _WorkoutActivityCardState();
 }
 
 class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
   String selectedPeriod = 'Week';
+   final List<double> weeklyData = [3.0, 4.0, 2.0, 5.0, 3.0, 1.0, 1.0];
 
-  final List<int> weeklyData = [3, 4, 2, 5, 3, 1, 1];
-  final List<int> monthlyData = [8, 12, 10, 15];
-  final List<int> allTimeData = [10, 14, 12, 18];
+final List<double> monthlyData = [8.0, 12.0, 10.0, 15.0];
 
-  List<int> get chartData {
+final List<double> allTimeData = [10.0, 14.0, 12.0, 18.0];
+
+  List<double> get chartData {
     switch (selectedPeriod) {
       case 'Month':
         return monthlyData;
@@ -46,9 +47,7 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.secondary.withOpacity(0.6),
-        ),
+        border: Border.all(color: AppColors.secondary.withOpacity(0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +56,7 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -68,7 +67,7 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 5),
+                  const SizedBox(height: 5),
                   Text(
                     'Track your training consistency',
                     style: TextStyle(
@@ -78,15 +77,11 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
                   ),
                 ],
               ),
-              const Icon(
-                Icons.bar_chart_rounded,
-                color: AppColors.primary,
-                size: 28,
-              ),
+              Icon(Icons.bar_chart_rounded, color: AppColors.primary, size: 28),
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
 
           // Period selector
           Row(
@@ -127,14 +122,14 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
             }).toList(),
           ),
 
-           SizedBox(height: 22),
+          const SizedBox(height: 22),
 
-          // Workout count
+          // Session count
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${chartData.reduce((a, b) => a + b)} Sessions',
+                '${chartData.reduce((a, b) => a + b).toInt()} Sessions',
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 24,
@@ -143,7 +138,7 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
               ),
               Text(
                 selectedPeriod == 'Week' ? '4 / 5 goal' : 'Activity',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -154,81 +149,99 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             'Your workout activity',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
 
           const SizedBox(height: 24),
 
-          // Bar chart
+          // FL Chart bar chart
           SizedBox(
-            height: 155,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(chartData.length, (index) {
-                final value = chartData[index];
-                final maxValue = chartData.reduce(
-                  (a, b) => a > b ? a : b,
-                );
-                final isHighest = value == maxValue;
+            height: 175,
+            child: BarChart(
+              BarChartData(
+                maxY: 20,
+                minY: 0,
+                alignment: BarChartAlignment.spaceAround,
+                barTouchData: BarTouchData(enabled: true),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: 5,
+                  getDrawingHorizontalLine: (value) {
+                    return FlLine(
+                      color: AppColors.secondary.withOpacity(0.4),
+                      strokeWidth: 1,
+                    );
+                  },
+                ),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 30,
+                      getTitlesWidget: (value, meta) {
+                        final index = value.toInt();
 
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$value',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: FractionallySizedBox(
-                              heightFactor: value / maxValue,
-                              widthFactor: 1,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: isHighest
-                                      ? AppColors.primary
-                                      : const Color(0xFF168BD2),
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                              ),
+                        if (index < 0 || index >= chartLabels.length) {
+                          return const SizedBox.shrink();
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(
+                            chartLabels[index],
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 10,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          chartLabels[index],
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
-                );
-              }),
+                ),
+                barGroups: List.generate(chartData.length, (index) {
+                  final value = chartData[index];
+
+                  return BarChartGroupData(
+                    x: index,
+                    barRods: [
+                      BarChartRodData(
+                        toY: value,
+                        width: 15,
+                        color: AppColors.primary,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(7),
+                        ),
+                        backDrawRodData: BackgroundBarChartRodData(
+                          show: true,
+                          toY: 20,
+                          color: AppColors.secondary.withOpacity(0.3),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+              duration: const Duration(milliseconds: 300),
             ),
           ),
 
           const SizedBox(height: 20),
 
-          Divider(
-            color: AppColors.secondary.withOpacity(0.8),
-            height: 1,
-          ),
+          Divider(color: AppColors.secondary.withOpacity(0.8), height: 1),
 
           const SizedBox(height: 20),
 
@@ -265,22 +278,14 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
     );
   }
 
-  Widget _buildStat(
-    IconData icon,
-    String value,
-    String label,
-  ) {
+  Widget _buildStat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: AppColors.primary,
-          size: 23,
-        ),
+        Icon(icon, color: AppColors.primary, size: 23),
         const SizedBox(height: 8),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.bold,
@@ -290,10 +295,7 @@ class _WorkoutActivityCardState extends State<WorkoutActivityCard> {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 10,
-          ),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
         ),
       ],
     );
